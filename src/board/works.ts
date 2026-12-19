@@ -1,4 +1,5 @@
 import { h } from './dom';
+import { APPSTUDIO, DEALER_SERVICE, DMS, FEEDBACK_LOOP, STYLE_PANEL } from './cases';
 import './works.css';
 
 /**
@@ -10,12 +11,38 @@ import './works.css';
  */
 export type WorkType = 'motion' | '3d' | 'ux';
 
+export interface CaseFigure {
+  /** Image in /public, e.g. "works/my-project/screen.webp". */
+  src: string;
+  /** "w/h" of the image, so the page doesn't jump while it loads. */
+  aspect: string;
+  alt: string;
+  caption?: string;
+  /** Tall or phone-sized screens: shown narrower and side by side. */
+  narrow?: boolean;
+}
+
+export interface CaseSection {
+  heading: string;
+  paras?: string[];
+  list?: string[];
+  figures?: CaseFigure[];
+}
+
 export interface CaseInfo {
   kicker: string;
   title: string;
   meta: string[];
-  /** Paragraphs of the story. Placeholder copy is used when omitted. */
+  /** The opening line under the title. */
+  summary?: string;
+  /** The story, section by section. */
+  sections?: CaseSection[];
+  /** Paragraphs of the story, for a case without sections. Placeholder copy is used when both are omitted. */
   body?: string[];
+  /** Copy not yet signed off: the page shows a small draft label. */
+  draft?: boolean;
+  /** Link to the editable doc this copy comes from (not shown on the page). */
+  source?: string;
 }
 
 export interface Work {
@@ -122,29 +149,34 @@ const R = {
 } satisfies Record<string, (w: Work) => Rendered>;
 
 export const WORKS: Work[] = [
-  { id: 'm1', type: 'motion', kind: 'bounce', aspect: '4/5', tone: '#6c3bff', note: 'Launch loop. The brief, the tools and how long it took, in one line.' },
-  { id: 'm2', type: 'motion', kind: 'type', aspect: '1/1', tone: '#ff6b1a', word: 'LOOP' },
-  { id: 'm3', type: 'motion', kind: 'blob', aspect: '4/5', tone: '#1c2f7a' },
-  { id: 'm8', type: 'motion', kind: 'marquee', aspect: '16/10', tone: '#d7ff3a' },
-  { id: 'm4', type: 'motion', kind: 'orbit', aspect: '1/1', tone: '#1d1450' },
-  { id: 'm5', type: 'motion', kind: 'stripes', aspect: '1/1', tone: '#ff4fd8' },
-  { id: 'm6', type: 'motion', kind: 'grid', aspect: '1/1', tone: '#121216' },
-  { id: 'm7', type: 'motion', kind: 'cube', aspect: '4/5', tone: '#ff6b1a' },
-  { id: 'd1', type: '3d', kind: 'sphere', aspect: '4/5', tone: '#ff4f8f', note: '3D render. Software, render time, what was hard.' },
-  { id: 'd2', type: '3d', kind: 'donut', aspect: '1/1', tone: '#a9d3ff' },
-  { id: 'd3', type: '3d', kind: 'pill', aspect: '1/1', tone: '#d4f0a3' },
-  { id: 'd4', type: '3d', kind: 'stack', aspect: '4/5', tone: '#292152' },
-  { id: 'd5', type: '3d', kind: 'chrome', aspect: '1/1', tone: '#3b3b45' },
-  { id: 'd6', type: '3d', kind: 'can', aspect: '4/5', tone: '#2a5cff' },
-  { id: 'd7', type: '3d', kind: 'donut', aspect: '16/10', tone: '#a9d3ff', note: 'A note like this only shows when visitors turn notes on.' },
-  { id: 'u1', type: 'ux', kind: 'dashboard', aspect: '16/10', tone: '#2b59ff', bg: 'linear-gradient(160deg,#eef2ff,#d9e1ff)',
-    case: { kicker: 'Case study · B2B SaaS', title: 'Project name for a dashboard redesign', meta: ['Role · Lead product designer', 'Year · 20XX', 'Team · 6'] } },
-  { id: 'u2', type: 'ux', kind: 'finance', aspect: '4/5', tone: '#ff4fd8', bg: 'linear-gradient(160deg,#ffe3f4,#e9dcff)',
-    case: { kicker: 'Case study · Mobile', title: 'Project name for a money app', meta: ['Role · Product designer', 'Year · 20XX', 'Platform · iOS + Android'] } },
-  { id: 'u3', type: 'ux', kind: 'chat', aspect: '4/5', tone: '#2b59ff', bg: 'linear-gradient(160deg,#dff4ff,#e6e3ff)',
-    case: { kicker: 'Case study · Messaging', title: 'Project name for a conversations product', meta: ['Role · Product designer', 'Year · 20XX', 'Users · 1M+'] } },
-  { id: 'u4', type: 'ux', kind: 'system', aspect: '4/3', tone: '#d7ff3a', bg: 'linear-gradient(160deg,#fff7d6,#ffe4cc)',
-    case: { kicker: 'Case study · Design system', title: 'Project name for a design system', meta: ['Role · Design systems', 'Year · 20XX', 'Components · 120+'] } },
+  { id: 'm1', type: 'motion', kind: 'blob', aspect: '16/10', tone: '#ff3d8b', src: 'works/motion/hero.mp4',
+    note: 'The homepage: a live shader curtain and toys you can drag, spin and throw. Everything you see is code.' },
+  { id: 'm4', type: 'motion', kind: 'cube', aspect: '4/5', tone: '#ffe3b3', src: 'works/motion/pizza.mp4' },
+  { id: 'm5', type: 'motion', kind: 'orbit', aspect: '4/5', tone: '#e6e0ff', src: 'works/motion/swatches.mp4' },
+  { id: 'm2', type: 'motion', kind: 'stripes', aspect: '4/5', tone: '#1c2f7a', src: 'works/motion/hero-b.mp4',
+    note: 'Surprise me rolls a new background: shaders, gradients and glass, all mixed live.' },
+  { id: 'm6', type: 'motion', kind: 'bounce', aspect: '4/5', tone: '#d8f3ea', src: 'works/motion/harddrive.mp4' },
+  { id: 'm3', type: 'motion', kind: 'grid', aspect: '16/10', tone: '#121216', src: 'works/motion/hero-c.mp4' },
+  { id: 'm7', type: 'motion', kind: 'type', aspect: '4/5', tone: '#ffd9d2', src: 'works/motion/noodles.mp4' },
+  { id: 'd1', type: '3d', kind: 'sphere', aspect: '4/5', tone: '#ffd6ec', src: 'works/3d/cassette.webp',
+    note: 'Every toy here is modelled in code with three.js, with painted stickers and no model files.' },
+  { id: 'd2', type: '3d', kind: 'donut', aspect: '1/1', tone: '#ffe7b8', src: 'works/3d/burger.webp' },
+  { id: 'd3', type: '3d', kind: 'pill', aspect: '1/1', tone: '#ffe1cc', src: 'works/3d/biryani.webp' },
+  { id: 'd4', type: '3d', kind: 'stack', aspect: '4/5', tone: '#d9ecff', src: 'works/3d/camera.webp' },
+  { id: 'd5', type: '3d', kind: 'chrome', aspect: '1/1', tone: '#e2f7c9', src: 'works/3d/handheld.webp' },
+  { id: 'd6', type: '3d', kind: 'can', aspect: '4/5', tone: '#f3e2c8', src: 'works/3d/parcel.webp' },
+  { id: 'd7', type: '3d', kind: 'donut', aspect: '16/10', tone: '#2a2350', src: 'works/3d/rocket.webp',
+    note: 'Launch Day, one of 18 collectibles on the shelf page.' },
+  { id: 'u1', type: 'ux', kind: 'dashboard', aspect: '16/11', tone: '#0b0b0c', src: 'works/dealer-service/board.webp',
+    note: 'A tablet app that takes a car through its whole service visit. Under NDA, so the pictures are redrawn.', case: DEALER_SERVICE },
+  { id: 'u2', type: 'ux', kind: 'dashboard', aspect: '1936/1327', tone: '#e9e9e9', src: 'works/appstudio/publish-dialog.webp',
+    note: 'Designing a low-code builder so that people who don’t code can build real apps.', case: APPSTUDIO },
+  { id: 'u3', type: 'ux', kind: 'chat', aspect: '1640/1218', tone: '#3a3a3a', src: 'works/feedback/requests.webp',
+    note: 'A tool we built with our own product, so every customer request gets an answer.', case: FEEDBACK_LOOP },
+  { id: 'u4', type: 'ux', kind: 'dashboard', aspect: '1935/1237', tone: '#f6f6f6', src: 'works/style/new-panel.webp',
+    note: 'Turning a wall of CSS fields into controls designers understand at a glance.', case: STYLE_PANEL },
+  { id: 'u5', type: 'ux', kind: 'system', aspect: '16/11', tone: '#ffe4cc', src: 'works/dms-cover.webp',
+    note: 'Turning one client app into a base every dealer app can start from. The picture is redrawn.', case: DMS },
 ];
 
 const pauser =

@@ -82,7 +82,10 @@ file it is drawn by a CSS stand-in.
 1. Put the file in `public/works/` (a loop as `.mp4` / `.webm`, a render or screen as an image).
 2. On its entry set `src: 'works/your-file.mp4'` and the right `aspect` (`'16/10'`, `'4/5'`, `'1/1'`…).
    Videos play muted and looped, and pause when they are off screen.
-3. For product work, fill in `case` (`kicker`, `title`, `meta`, and `body` paragraphs).
+3. For product work, fill in `case` (`kicker`, `title`, `meta`, and `body` paragraphs). The longer
+   case studies live in `src/board/cases.ts`: a `summary` lead, then `sections` with a heading,
+   paragraphs, an optional list and `figures` (images in `public/works/`). `draft: true` shows a
+   "Draft copy" label, and `source` links the doc the copy came from.
 4. Add `note: '…'` for a designer's note pinned to the frame.
 
 The board lays itself out from that list (`src/board/layout.ts`): Motion and 3D are three-column

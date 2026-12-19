@@ -1,5 +1,5 @@
 import { h } from './dom';
-import { WORKS, mountWork, type Work } from './works';
+import { WORKS, mountWork, type CaseInfo, type CaseSection, type Work } from './works';
 
 /**
  * The case-study page.
@@ -16,6 +16,31 @@ const DEFAULT_BODY = [
   'This is where the case study lives, on its own page. The board only shows the output; opening it tells the story: the problem, the process, the decisions and the outcome.',
   'Placeholder copy and visuals for now. Add the real story in src/board/works.ts.',
 ];
+
+/** One section of the story: a heading, its words, then its screens. */
+function section(sec: CaseSection): HTMLElement {
+  const figs = sec.figures ?? [];
+  return h('section', { class: 'case__sec' },
+    h('h2', { class: 'case__h2' }, sec.heading),
+    (sec.paras ?? []).map((p) => h('p', { class: 'case__p' }, p)),
+    sec.list?.length ? h('ul', { class: 'case__list' }, sec.list.map((li) => h('li', {}, li))) : null,
+    figs.length
+      ? h('div', { class: 'case__figs' + (figs.every((f) => f.narrow) ? ' is-narrow' : '') },
+          figs.map((f) => {
+            const [a, b] = f.aspect.split('/');
+            return h('figure', { class: 'case__fig' + (f.narrow ? ' is-narrow' : '') },
+              h('img', { src: f.src, alt: f.alt, width: a, height: b, loading: 'lazy', decoding: 'async', draggable: 'false' }),
+              f.caption ? h('figcaption', {}, f.caption) : null);
+          }))
+      : null);
+}
+
+/** The story under the title: sections when there are some, else plain paragraphs. */
+function story(c: CaseInfo | undefined): HTMLElement[] {
+  const lead = c?.summary ? [h('p', { class: 'case__lead' }, c.summary)] : [];
+  if (c?.sections?.length) return [...lead, ...c.sections.map(section)];
+  return [...lead, ...(c?.body ?? DEFAULT_BODY).map((p) => h('p', { class: 'case__p' }, p))];
+}
 
 export const caseWorks = (): Work[] => WORKS.filter((w) => w.case);
 
@@ -46,6 +71,7 @@ export function buildCasePage(el: HTMLElement): CasePage {
       <figure class="case__hero"></figure>
       <article class="case__body">
         <div class="case__kicker"></div>
+        <div class="case__draft">Draft copy, not yet signed off</div>
         <h1 class="case__title"></h1>
         <div class="case__meta"></div>
         <div class="case__text"></div>
@@ -70,7 +96,8 @@ export function buildCasePage(el: HTMLElement): CasePage {
       q('.case__kicker').textContent = c?.kicker ?? 'Case study';
       q('.case__title').textContent = c?.title ?? 'Project name';
       q('.case__meta').replaceChildren(...(c?.meta ?? []).map((m) => h('span', {}, m)));
-      q('.case__text').replaceChildren(...(c?.body ?? DEFAULT_BODY).map((p) => h('p', { class: 'case__p' }, p)));
+      q('.case__text').replaceChildren(...story(c));
+      el.classList.toggle('is-draft', !!c?.draft);
       hero.replaceChildren();
       mountWork(work, hero, { pause: false });
       const all = caseWorks();
